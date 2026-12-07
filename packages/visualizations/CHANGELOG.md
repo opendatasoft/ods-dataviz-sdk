@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.41.0](https://github.com/opendatasoft/ods-dataviz-sdk/compare/@opendatasoft/visualizations@0.40.0...@opendatasoft/visualizations@0.41.0) (2026-12-07)
+
+
+### Features
+
+* add Table, Chart and Pagination options for explorer breakdown series ([#329](https://github.com/opendatasoft/ods-dataviz-sdk/issues/329)) ([cb5582f](https://github.com/opendatasoft/ods-dataviz-sdk/commit/cb5582f6b8dbb82b3f8a01a1b2ae0ebe7cf7fe65))
+
+
+
+
+
 # [0.41.0-beta.0](https://github.com/opendatasoft/ods-dataviz-sdk/compare/@opendatasoft/visualizations@0.40.0...@opendatasoft/visualizations@0.41.0-beta.0) (2026-11-24)
 
 
