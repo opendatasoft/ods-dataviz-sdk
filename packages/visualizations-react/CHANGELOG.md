@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.41.1-beta.0](https://github.com/opendatasoft/ods-dataviz-sdk/compare/@opendatasoft/visualizations-react@0.41.0...@opendatasoft/visualizations-react@0.41.1-beta.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **Table:** remove gap above pagination ([f9ee575](https://github.com/opendatasoft/ods-dataviz-sdk/commit/f9ee5752059a0dac4245737da1bbe258bf6ca932))
+
+
+
+
+
 # [0.41.0](https://github.com/opendatasoft/ods-dataviz-sdk/compare/@opendatasoft/visualizations-react@0.40.0...@opendatasoft/visualizations-react@0.41.0) (2026-12-07)
 
 
