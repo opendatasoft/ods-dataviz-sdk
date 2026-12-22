@@ -198,6 +198,8 @@ const options: TableOptions = {
     title: 'My table',
     subtitle: 'and a subtitle...',
     description: 'An aria description',
+    caption: 'My table',
+    linksLabel: 'Options: My table',
     links: [{
         href: '',
         label: 'View dataset source',

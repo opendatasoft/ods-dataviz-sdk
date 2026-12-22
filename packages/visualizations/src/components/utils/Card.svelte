@@ -9,6 +9,7 @@
     export let subtitle: $$Props['subtitle'];
     export let defaultStyle: $$Props['defaultStyle'] = true;
     export let links: $$Props['links'];
+    export let linksLabel: $$Props['linksLabel'];
     export let style: $$Props['style'] = null;
     export let className: $$Props['className'] = null;
     export let clientWidth: $$Props['clientWidth'];
@@ -36,7 +37,7 @@
                 {/if}
             </div>
             {#if links}
-                <LinksMenu {links} />
+                <LinksMenu {links} {linksLabel} />
             {/if}
         </svelte:element>
     {/if}

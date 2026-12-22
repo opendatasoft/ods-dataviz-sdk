@@ -112,6 +112,16 @@ test('Chart accepts custom link label', async () => {
     expect(sourceLink).toBeInTheDocument();
 });
 
+test('Chart names its canvas with ariaLabel', () => {
+    render(<Chart data={data} options={{ ...options, ariaLabel: 'Chart: Population by year' }} />);
+    expect(screen.getByRole('img', { name: 'Chart: Population by year' })).toBeInTheDocument();
+});
+
+test('Chart passes linksLabel to the links menu', () => {
+    render(<Chart data={data} options={{ ...options, linksLabel: 'Options: Population' }} />);
+    expect(screen.getByRole('button', { name: 'Options: Population' })).toBeInTheDocument();
+});
+
 describe('Chart ticks precision', () => {
     // Values under 1: ChartJS picks a 0.5 step (jsdom gives the chart no size, so it draws two ticks)
     // unless the ticks are held to whole numbers

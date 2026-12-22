@@ -66,6 +66,7 @@
     export let data: { value: ChoroplethDataValue[] };
     // Links menu
     export let links: Link[] | undefined;
+    export let linksLabel: string | undefined;
     export let cooperativeGestures: boolean | undefined;
     // Patch for MapLibre's UI string localization table (e.g. cooperative-gesture help text)
     export let locale: MapOptions['locale'] | undefined;
@@ -364,6 +365,7 @@
     {title}
     {subtitle}
     {links}
+    {linksLabel}
     defaultStyle={false}
     style={cssVarStyles}
     tag="figure"

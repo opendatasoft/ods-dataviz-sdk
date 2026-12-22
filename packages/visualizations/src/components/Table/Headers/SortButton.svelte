@@ -4,10 +4,8 @@
     import SortIcon from './SortIcon.svelte';
 
     export let sorted: ColumnSortValues | undefined;
-    export let labels: BaseColumn['sortLabels'] = {
-        asc: 'Sort ascending',
-        desc: 'Sort descending',
-    };
+    // Without labels, the button is named by its content, the column title
+    export let labels: BaseColumn['sortLabels'];
 </script>
 
 <button on:click type="button" aria-label={sorted === ColumnSort.asc ? labels?.asc : labels?.desc}>

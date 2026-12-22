@@ -22,6 +22,7 @@
         description,
         legend,
         links,
+        linksLabel,
         aspectRatio = DEFAULT_ASPECT_RATIO,
     } = options);
 
@@ -46,6 +47,7 @@
     {title}
     {subtitle}
     {links}
+    {linksLabel}
     defaultStyle={false}
     style={cssVarStyles}
     tag="figure"

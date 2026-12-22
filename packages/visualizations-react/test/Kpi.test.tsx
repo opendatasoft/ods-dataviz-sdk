@@ -83,3 +83,10 @@ test('Tooltip is not displayed if it is not different from data value', async ()
     const tooltip = screen.queryByRole('tooltip');
     expect(tooltip).toBe(null);
 });
+
+test('KPI passes linksLabel to the links menu', () => {
+    render(
+        <KpiCard data={{ value: 42 }} options={{ ...options, linksLabel: 'Options: Budget' }} />
+    );
+    expect(screen.getByRole('button', { name: 'Options: Budget' })).toBeInTheDocument();
+});

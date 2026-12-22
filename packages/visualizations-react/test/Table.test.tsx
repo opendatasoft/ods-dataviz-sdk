@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { readFileSync } from 'fs';
+import { dirname, join } from 'path';
 import { Table } from 'src';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -843,5 +845,169 @@ describe('cursor pagination displayedRecords', () => {
     test('uses displayedRecords when rows are not records', () => {
         renderPage(10);
         expect(screen.getByText('11-20')).toBeInTheDocument();
+    });
+});
+
+// Accessibility of the table view
+
+const a11yColumns: Column[] = [
+    { title: 'Name', key: 'name', dataFormat: 'short-text', sorted: 'DESC', onClick: () => {} },
+    { title: 'Count', key: 'count', dataFormat: 'number', sorted: 'ASC', onClick: () => {} },
+    { title: 'City', key: 'city', dataFormat: 'short-text', onClick: () => {} },
+];
+const a11yData = { value: [{ name: 'a', count: 1, city: 'Paris' }] };
+
+test('Table renders caption as the table name', () => {
+    render(<Table data={a11yData} options={{ columns: a11yColumns, caption: 'Population' }} />);
+    expect(screen.getByRole('table', { name: 'Population' })).toBeInTheDocument();
+});
+
+test('Table passes linksLabel to the links menu', () => {
+    render(
+        <Table
+            data={a11yData}
+            options={{
+                columns: a11yColumns,
+                links: [{ href: '', label: 'Source' }],
+                linksLabel: 'Options: Population',
+            }}
+        />
+    );
+    expect(screen.getByRole('button', { name: 'Options: Population' })).toBeInTheDocument();
+});
+
+test('Table has no caption by default', () => {
+    const { container } = render(<Table data={a11yData} options={{ columns: a11yColumns }} />);
+    expect(container.querySelector('caption')).toBeNull();
+});
+
+test('Table sets aria-sort on the first sorted header only', () => {
+    render(<Table data={a11yData} options={{ columns: a11yColumns }} />);
+    const [name, count, city] = screen.getAllByRole('columnheader');
+    expect(name).toHaveAttribute('aria-sort', 'descending');
+    expect(count).not.toHaveAttribute('aria-sort');
+    expect(city).not.toHaveAttribute('aria-sort');
+});
+
+test('Table sets aria-sort on the first sorted header in display order', () => {
+    // Sticky columns are displayed first
+    const columns: Column[] = [a11yColumns[0], { ...a11yColumns[1], sticky: true }, a11yColumns[2]];
+    render(<Table data={a11yData} options={{ columns }} />);
+    expect(screen.getByRole('columnheader', { name: 'Count' })).toHaveAttribute(
+        'aria-sort',
+        'ascending'
+    );
+    expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveAttribute('aria-sort');
+});
+
+test('Sort button is named by the column title without sortLabels', () => {
+    render(<Table data={a11yData} options={{ columns: a11yColumns }} />);
+    expect(screen.getByRole('button', { name: 'Name' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument();
+});
+
+test('Sort button is named by sortLabels when given', () => {
+    const columns: Column[] = [
+        { ...a11yColumns[0], sortLabels: { asc: 'Sort by name', desc: 'Sort by name' } },
+    ];
+    render(<Table data={a11yData} options={{ columns }} />);
+    expect(screen.getByRole('button', { name: 'Sort by name' })).toBeInTheDocument();
+});
+
+describe('Table scroll container', () => {
+    /* Whether the box scrolls comes from the SDK stylesheet, which jsdom only sees once injected.
+       jsdom cannot parse the whole sheet, so only the scroll box rules are taken from it. */
+    let sdkStyles: HTMLStyleElement;
+    beforeAll(() => {
+        // Next to the bundle: resolving the .css itself hits Jest's style mock
+        const bundle = require.resolve('@opendatasoft/visualizations');
+        const css = readFileSync(join(dirname(bundle), 'index.css'), 'utf8');
+        sdkStyles = document.createElement('style');
+        sdkStyles.textContent = (css.match(/[^{}]*\.scrollbox[^{}]*\{[^}]*\}/g) ?? []).join('\n');
+        document.head.appendChild(sdkStyles);
+    });
+    afterAll(() => sdkStyles.remove());
+
+    const mockSize = (scrollWidth: number, clientWidth: number) => {
+        jest.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(scrollWidth);
+        jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(clientWidth);
+    };
+    const mockHeight = (scrollHeight: number, clientHeight: number) => {
+        jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
+        jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
+    };
+
+    afterEach(() => jest.restoreAllMocks());
+
+    test('is a focusable region named by the caption when it overflows', async () => {
+        mockSize(800, 300);
+        render(<Table data={a11yData} options={{ columns: a11yColumns, caption: 'Population' }} />);
+        const region = await screen.findByRole('region', { name: 'Population' });
+        expect(region).toHaveAttribute('tabindex', '0');
+        expect(region).toHaveClass('scrollbox');
+    });
+
+    test('is focusable without a region role when it overflows without caption', async () => {
+        mockSize(800, 300);
+        const { container } = render(<Table data={a11yData} options={{ columns: a11yColumns }} />);
+        await waitFor(() =>
+            expect(container.querySelector('.scrollbox')).toHaveAttribute('tabindex', '0')
+        );
+        expect(screen.queryByRole('region')).toBeNull();
+    });
+
+    test('is focusable when its rows overflow a maxHeight', async () => {
+        mockHeight(800, 300);
+        const { container } = render(
+            <Table data={a11yData} options={{ columns: a11yColumns, maxHeight: '300px' }} />
+        );
+        await waitFor(() =>
+            expect(container.querySelector('.scrollbox')).toHaveAttribute('tabindex', '0')
+        );
+    });
+
+    test('is not focusable when unstyled, as it does not scroll', () => {
+        mockSize(800, 300);
+        const { container } = render(
+            <Table data={a11yData} options={{ columns: a11yColumns, unstyled: true }} />
+        );
+        expect(container.querySelector('.scrollbox')).not.toHaveAttribute('tabindex');
+    });
+
+    test('is not focusable on a 1px rounding overflow', () => {
+        mockSize(301, 300);
+        const { container } = render(<Table data={a11yData} options={{ columns: a11yColumns }} />);
+        expect(container.querySelector('.scrollbox')).not.toHaveAttribute('tabindex');
+    });
+
+    test('stops being focusable once it no longer overflows', async () => {
+        const callbacks: (() => void)[] = [];
+        const RealResizeObserver = global.ResizeObserver;
+        global.ResizeObserver = jest.fn().mockImplementation((callback: () => void) => {
+            callbacks.push(callback);
+            return { observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() };
+        });
+        try {
+            mockSize(800, 300);
+            const { container } = render(
+                <Table data={a11yData} options={{ columns: a11yColumns }} />
+            );
+            const scrollBox = container.querySelector('.scrollbox');
+            await waitFor(() => expect(scrollBox).toHaveAttribute('tabindex', '0'));
+            mockSize(300, 300);
+            callbacks.forEach(callback => callback());
+            await waitFor(() => expect(scrollBox).not.toHaveAttribute('tabindex'));
+        } finally {
+            global.ResizeObserver = RealResizeObserver;
+        }
+    });
+
+    test('is neither focusable nor a region when it does not overflow', () => {
+        mockSize(300, 300);
+        const { container } = render(
+            <Table data={a11yData} options={{ columns: a11yColumns, caption: 'Population' }} />
+        );
+        expect(container.querySelector('.scrollbox')).not.toHaveAttribute('tabindex');
+        expect(screen.queryByRole('region')).toBeNull();
     });
 });

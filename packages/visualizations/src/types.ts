@@ -21,6 +21,11 @@ export interface LinkHref {
      * to the server-provided filename).
      */
     download?: string;
+    /**
+     * Draws a separator (`role="separator"`) right before this item, to set it apart from the
+     * items above. Ignored on the first item. The separator is skipped by keyboard navigation.
+     */
+    separatorBefore?: boolean;
 }
 
 /**
@@ -30,6 +35,11 @@ export interface LinkAction {
     onClick: () => void;
     label: string;
     icon?: string;
+    /**
+     * Draws a separator (`role="separator"`) right before this item, to set it apart from the
+     * items above. Ignored on the first item. The separator is skipped by keyboard navigation.
+     */
+    separatorBefore?: boolean;
 }
 
 /**
@@ -55,6 +65,8 @@ export const LINKS_MENU_CLASS = 'links-menu';
 export interface LinksMenuProps extends Record<string, unknown> {
     /** Array of links to display in the menu */
     links: Link[];
+    /** Accessible name of the menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
     /** Optional inline styles for the menu container */
     style?: string | null;
 }
@@ -64,6 +76,8 @@ export interface CardProps extends Record<string, unknown> {
     subtitle?: string;
     defaultStyle?: boolean;
     links?: Link[];
+    /** Accessible name of the menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
     style?: string | null;
     className?: string | null;
     clientWidth?: number;

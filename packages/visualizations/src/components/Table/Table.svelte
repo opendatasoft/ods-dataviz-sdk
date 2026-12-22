@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { setContext } from 'svelte';
+    import { onMount, setContext } from 'svelte';
     import type { DataFrame } from 'types';
     import { generateId } from 'components/utils';
     import type { Column, RowProps, TableOptions } from './types';
@@ -12,6 +12,7 @@
     export let columns: Column[];
     export let records: DataFrame | undefined;
     export let description: string | undefined;
+    export let caption: string | undefined;
     export let emptyStateLabel: string | undefined;
     export let rowProps: RowProps | undefined;
     export let rowClassName: TableOptions['rowClassName'];
@@ -26,8 +27,13 @@
     export let rowOffset = 0;
 
     const tableId = `table-${generateId()}`;
+    const captionId = `${tableId}-caption`;
 
     let scrollBox: HTMLDivElement;
+    let tableElement: HTMLTableElement;
+    /* Only a scroll container that actually scrolls is made focusable, so that keyboard users
+       can scroll it (axe `scrollable-region-focusable`) without adding a useless tab stop. */
+    let isScrollable = false;
     let sortedStickyColumns: Column[] = [];
 
     const {
@@ -53,6 +59,29 @@
        and the scrollport must be bounded either way. */
     $: scrollboxStyle =
         maxHeight && !fillHeight ? `max-height: ${maxHeight}; overflow-y: auto;` : undefined;
+
+    const SCROLLING_OVERFLOWS = ['auto', 'scroll'];
+
+    /* An axis counts only if the box can scroll on it: `unstyled` leaves the overflow visible.
+       The 1px margin absorbs the rounding of fractional sizes (e.g. browser zoom). */
+    function updateScrollable() {
+        if (!scrollBox) return;
+        const { overflowX, overflowY } = getComputedStyle(scrollBox);
+        isScrollable =
+            (SCROLLING_OVERFLOWS.includes(overflowX) &&
+                scrollBox.scrollWidth > scrollBox.clientWidth + 1) ||
+            (SCROLLING_OVERFLOWS.includes(overflowY) &&
+                scrollBox.scrollHeight > scrollBox.clientHeight + 1);
+    }
+
+    // Observes both: the box resizes with the page, the table with its content.
+    onMount(() => {
+        updateScrollable();
+        const observer = new ResizeObserver(updateScrollable);
+        observer.observe(scrollBox);
+        observer.observe(tableElement);
+        return () => observer.disconnect();
+    });
 
     function handleScroll() {
         $isHorizontallyScrolled =
@@ -93,14 +122,21 @@
     }
 </script>
 
+<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
 <div
     class="scrollbox"
     class:fill={fillHeight}
     style={scrollboxStyle}
     bind:this={scrollBox}
     on:scroll={handleScroll}
+    tabindex={isScrollable ? 0 : undefined}
+    role={isScrollable && caption ? 'region' : undefined}
+    aria-labelledby={isScrollable && caption ? captionId : undefined}
 >
-    <table aria-describedby={description ? tableId : undefined}>
+    <table bind:this={tableElement} aria-describedby={description ? tableId : undefined}>
+        {#if caption}
+            <caption id={captionId} class="sr-only">{caption}</caption>
+        {/if}
         <Headers
             columns={sortedStickyColumns}
             extraButtonColumn={Boolean(rowProps?.onClick)}
@@ -126,10 +162,19 @@
     <p id={tableId} class="a11y-invisible-description">{description}</p>
 {/if}
 
-<style>
+<style lang="scss">
+    @import 'styles/accessibility';
+
     /* Suitable for elements that are used via aria-describedby or aria-labelledby */
     .a11y-invisible-description {
         display: none;
+    }
+
+    /* Inset, for a box without the default style: the default `TableCard` draws it on its
+       container instead, see there. */
+    .scrollbox:focus-visible {
+        outline: 2px solid var(--links-button-focus-color, #0066cc);
+        outline-offset: -2px;
     }
 
     :global(.ods-dataviz--default) .scrollbox {

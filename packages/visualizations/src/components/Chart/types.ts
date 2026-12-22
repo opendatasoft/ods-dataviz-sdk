@@ -40,8 +40,12 @@ export interface ChartOptions {
     tooltip?: TooltipConfiguration;
     /** Description of the map for users that can't see it, intended for acessibility purposes */
     description?: string;
+    /** Accessible name of the chart canvas, e.g. `'Chart: Population by year'` */
+    ariaLabel?: string;
     /** Links menu */
     links?: Link[];
+    /** Accessible name of the links menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
 }
 
 export type ChartProps = {

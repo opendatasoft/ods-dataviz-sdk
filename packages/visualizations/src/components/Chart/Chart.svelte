@@ -262,6 +262,7 @@
         title={displayTitle ? options.title?.text : undefined}
         subtitle={displaySubtitle ? options.subtitle?.text : undefined}
         links={options.links}
+        linksLabel={options.linksLabel}
         className="container"
         fill={isAutoAspectRatio}
     >
@@ -273,6 +274,7 @@
             <!-- svelte-ignore a11y-no-interactive-element-to-noninteractive-role -->
             <canvas
                 role="img"
+                aria-label={options.ariaLabel}
                 use:chartJs={chartConfig}
                 aria-describedby={options.description ? chartId : undefined}
             />
