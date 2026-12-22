@@ -59,12 +59,20 @@ export interface WebGlMapOptions {
      */
     aspectRatio?: number | 'auto';
     /**
-     * Corner the zoom and fullscreen controls sit in. Defaults to `top-right`.
+     * Corner the controls sit in: the host `controls`, zoom and fullscreen. Defaults to `top-right`.
      *
      * MapLibre corners are physical, so a host that overlays something in a corner of its own passes
      * the opposite one, and mirrors that choice itself in right-to-left reading order.
      */
     controlPosition?: ControlPosition;
+    /**
+     * Buttons of the host, rendered first in the controls corner, before zoom and fullscreen (e.g. a
+     * "Show as table" switch on a map without links menu). Unlike zoom and fullscreen, they stay on a
+     * map that is not interactive; like them, they are hidden while a modal popup covers the corner.
+     *
+     * Each button is matched by its index: changing an entry updates its button in place.
+     */
+    controls?: MapControl[];
     // Is the map interactive for the user (zoom, move, tooltips...)
     interactive?: boolean;
     cooperativeGestures?: boolean;
@@ -90,6 +98,29 @@ export interface WebGlMapOptions {
      */
     fullscreenContainer?: HTMLElement;
 }
+
+/** A host button in the map controls corner. See `WebGlMapOptions.controls`. */
+export type MapControl = {
+    /** Accessible name and tooltip (`title`) of the button. */
+    label: string;
+    /** Raw SVG markup, inserted as is and hidden from assistive technologies. */
+    icon: string;
+    onClick: () => void;
+    /**
+     * Set on the `<button>`, which gets no style from the SDK: the host styles it entirely
+     * (size, background, border, color, hover).
+     */
+    className?: string;
+    /**
+     * Focuses the button once, when it is first added to the map, that is once the map has loaded.
+     * Only if the focus is still on the page body or inside the map by then: it is never taken from
+     * another element. The page may scroll to the button.
+     *
+     * "Once" is per map: a map rebuilt (e.g. on a `style` change) focuses it again. Set it only on
+     * the render that should move the focus, and unset it afterwards (e.g. in `onMapReady`).
+     */
+    autoFocus?: boolean;
+};
 
 export type WebGlMapStyleOption = Partial<Pick<StyleSpecification, 'sources' | 'layers'>>;
 

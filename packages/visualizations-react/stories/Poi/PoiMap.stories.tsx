@@ -651,3 +651,106 @@ export const PoiMapLegendTopLeft: StoryObj<typeof PoiMap> = {
     },
     render: renderInBox,
 };
+
+const TABLE_ICON =
+    '<svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M1 2h14v12H1zm1.5 1.5v2.5h11V3.5zm0 4v2.5h5V7.5zm6.5 0v2.5h4.5V7.5zm-6.5 4v1h5v-1zm6.5 0v1h4.5v-1z"/></svg>';
+
+/* Stands in for the host's own button style: the SDK gives the button none. */
+const HOST_BUTTON_STYLE = `
+.story-host-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    color: #142e7b;
+    cursor: pointer;
+}
+.story-host-button:hover {
+    background: #eef1f9;
+}
+.story-host-button:focus-visible {
+    outline: 2px solid #0066cc;
+    outline-offset: 1px;
+}
+`;
+
+const CONTROL_POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'] as const;
+
+const HostControlsDemo = ({ data, options: baseOptions }: PoiMapProps) => {
+    const [isTableShown, setIsTableShown] = useState(false);
+    const [interactive, setInteractive] = useState(true);
+    // Only for the first render: once the map is ready, a rebuilt map must not take the focus again
+    const [autoFocus, setAutoFocus] = useState(true);
+    const [controlPosition, setControlPosition] =
+        useState<typeof CONTROL_POSITIONS[number]>('top-right');
+    const label = isTableShown ? 'Show as map' : 'Show as table';
+    return (
+        <div style={{ width: '50%', minWidth: '100px', margin: 'auto' }}>
+            <style>{HOST_BUTTON_STYLE}</style>
+            <p>
+                <label htmlFor="story-interactive">
+                    <input
+                        id="story-interactive"
+                        type="checkbox"
+                        checked={interactive}
+                        onChange={() => setInteractive(!interactive)}
+                    />{' '}
+                    Interactive
+                </label>{' '}
+                <label htmlFor="story-control-position">
+                    Controls corner{' '}
+                    <select
+                        id="story-control-position"
+                        value={controlPosition}
+                        onChange={e => setControlPosition(e.target.value as typeof controlPosition)}
+                    >
+                        {CONTROL_POSITIONS.map(position => (
+                            <option key={position}>{position}</option>
+                        ))}
+                    </select>
+                </label>{' '}
+                Last click: {isTableShown ? 'table' : 'map'}
+            </p>
+            <div style={{ border: '1px solid black' }}>
+                <PoiMap
+                    data={data}
+                    options={{
+                        ...baseOptions,
+                        interactive,
+                        controlPosition,
+                        onMapReady: () => setAutoFocus(false),
+                        controls: [
+                            {
+                                label,
+                                icon: TABLE_ICON,
+                                className: 'story-host-button',
+                                onClick: () => setIsTableShown(!isTableShown),
+                                autoFocus,
+                            },
+                        ],
+                    }}
+                />
+            </div>
+        </div>
+    );
+};
+
+/**
+ * STORY: a button of the host in the controls corner (`controls`), for a map without links menu.
+ * It comes first, before zoom and fullscreen, stays on a map that is not interactive, and takes the
+ * focus once the map has loaded (`autoFocus`, unset in `onMapReady`). The story styles the button:
+ * the SDK does not.
+ * Its label switches on click, to show that the button is updated in place.
+ */
+export const PoiMapHostControls: StoryObj<typeof PoiMap> = {
+    args: {
+        data: { value: { layers, sources } },
+        options: { ...options, links: undefined },
+    },
+    render: (args: PoiMapProps) => <HostControlsDemo {...args} />,
+};

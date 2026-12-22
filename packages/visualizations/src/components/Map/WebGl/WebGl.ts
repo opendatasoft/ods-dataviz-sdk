@@ -5,6 +5,7 @@ import MaplibreGl from 'maplibre-gl';
 import type {
     Map,
     ControlPosition,
+    IControl,
     LngLatBoundsLike,
     LngLatLike,
     MapGeoJSONFeature,
@@ -33,7 +34,9 @@ import {
     DEFAULT_SORT_KEY_VALUE,
     POPUP_DISPLAY,
 } from './constants';
+import HostControl from './HostControl';
 import type {
+    MapControl,
     PopupConfigurationByLayers,
     CenterZoomOptions,
     PopupDisplayTypes,
@@ -110,6 +113,20 @@ export default class MapPOI {
 
     /** Corner the controls sit in. See `WebGlMapOptions.controlPosition`. */
     private controlPosition: ControlPosition = CONTROL_POSITION;
+
+    /** Buttons of the host, first in the controls corner. See `WebGlMapOptions.controls`. */
+    private hostControls: HostControl[] = [];
+
+    /** Zoom and fullscreen only show on an interactive map. */
+    private isInteractive = false;
+
+    /** Set while a modal popup covers the controls corner: every control is hidden then. */
+    private isModalShown = false;
+
+    /** Controls on the map, in the order they were added, and the corner they were added to. */
+    private mountedControls: IControl[] = [];
+
+    private mountedPosition: ControlPosition = CONTROL_POSITION;
 
     /** A popup for displaying information on the map. */
     private popup = new MaplibreGl.Popup(POPUP_OPTIONS);
@@ -437,11 +454,8 @@ export default class MapPOI {
              * The result is a double shadow in the top right-hand corner.
              * To get rid of it, we toggle the controls according to the current display.
              */
-            if (newDisplay === POPUP_DISPLAY.modal) {
-                this.removeControls();
-            } else {
-                this.addControls();
-            }
+            this.isModalShown = newDisplay === POPUP_DISPLAY.modal;
+            this.renderControls();
         });
     }
 
@@ -534,40 +548,82 @@ export default class MapPOI {
     }
 
     /**
-     * Check if all specified controls exist on the map.
+     * Puts on the map the controls that should show: the host buttons first, then zoom and fullscreen.
+     * The host buttons show unless a modal popup covers the corner; zoom and fullscreen also need an
+     * interactive map.
+     *
+     * MapLibre appends a control to a top corner and inserts it first in a bottom one, and cannot
+     * place it anywhere else. So when that set of controls or their corner changes, every control is
+     * taken off and added back in order.
      */
-    private hasAllControls(map: Map) {
-        return [this.navigationControl, this.fullscreenControl].every((control) =>
-            map.hasControl(control)
-        );
+    private renderControls() {
+        this.queue((map) => {
+            const builtInControls =
+                this.isInteractive && !this.isModalShown
+                    ? [this.navigationControl, this.fullscreenControl]
+                    : [];
+            const hostControls = this.isModalShown ? [] : this.hostControls;
+            // In the order they are added. Zoom and fullscreen keep the order they always had.
+            const controls = this.controlPosition.startsWith('bottom')
+                ? [...builtInControls, ...[...hostControls].reverse()]
+                : [...hostControls, ...builtInControls];
+            const isUnchanged =
+                this.mountedPosition === this.controlPosition &&
+                controls.length === this.mountedControls.length &&
+                controls.every((control, index) => control === this.mountedControls[index]);
+            if (isUnchanged) return;
+
+            // Taking a control off blurs its button: the focus goes back to it once it is put back.
+            const focusedElement = document.activeElement;
+            this.mountedControls.forEach((control) => map.removeControl(control));
+            controls.forEach((control) => map.addControl(control, this.controlPosition));
+            this.mountedControls = controls;
+            this.mountedPosition = this.controlPosition;
+            if (
+                focusedElement instanceof HTMLElement &&
+                focusedElement !== document.activeElement &&
+                focusedElement.isConnected
+            ) {
+                focusedElement.focus();
+            }
+            hostControls.forEach((control) => control.afterMount(map.getContainer()));
+        });
     }
 
     /**
-     * Add navigation and fullscreen controls to the map.
+     * Buttons of the host, see `WebGlMapOptions.controls`. Matched by index, so that a changed entry
+     * updates its button in place.
      */
-    private addControls() {
-        this.queue((map) => {
-            if (this.hasAllControls(map)) return;
-            map.addControl(this.navigationControl, this.controlPosition);
-            map.addControl(this.fullscreenControl, this.controlPosition);
+    setControls(controls?: MapControl[] | null) {
+        this.hostControls = (controls ?? []).map((options, index) => {
+            const control = this.hostControls[index];
+            if (!control) return new HostControl(options);
+            control.update(options);
+            return control;
         });
+        this.renderControls();
     }
 
     /**
      * Point the fullscreen control at a custom element (e.g. a wrapper holding the map
      * and an overlay legend). MapLibre only reads `container` when the control is
-     * built, so an already-mounted control is rebuilt in place.
+     * built, so an already-mounted control is rebuilt and put back in its place.
      */
     setFullscreenContainer(container?: HTMLElement) {
         this.queue((map) => {
             if (container === this.fullscreenContainer) return;
             this.fullscreenContainer = container;
-            const isOnMap = map.hasControl(this.fullscreenControl);
-            if (isOnMap) map.removeControl(this.fullscreenControl);
+            const previousControl = this.fullscreenControl;
+            if (map.hasControl(previousControl)) {
+                map.removeControl(previousControl);
+                this.mountedControls = this.mountedControls.filter(
+                    (control) => control !== previousControl
+                );
+            }
             this.fullscreenControl = new MaplibreGl.FullscreenControl(
                 container ? { container } : {}
             );
-            if (isOnMap) map.addControl(this.fullscreenControl, this.controlPosition);
+            this.renderControls();
         });
     }
 
@@ -577,24 +633,8 @@ export default class MapPOI {
      * a modal popup covers that corner, stay hidden: only the stored position changes.
      */
     setControlPosition(position: ControlPosition = CONTROL_POSITION) {
-        this.queue((map) => {
-            if (position === this.controlPosition) return;
-            this.controlPosition = position;
-            if (!this.hasAllControls(map)) return;
-            this.removeControls();
-            this.addControls();
-        });
-    }
-
-    /*
-     * Remove navigation and fullscreen controls from the map.
-     */
-    private removeControls() {
-        this.queue((map) => {
-            if (!this.hasAllControls(map)) return;
-            map.removeControl(this.navigationControl);
-            map.removeControl(this.fullscreenControl);
-        });
+        this.controlPosition = position;
+        this.renderControls();
     }
 
     initialize(
@@ -767,12 +807,12 @@ export default class MapPOI {
             if (interaction === 'disable') {
                 onDisable?.();
                 this.popup.remove();
-                this.removeControls();
             }
             if (interaction === 'enable') {
                 onEnable?.();
-                this.addControls();
             }
+            this.isInteractive = interaction === 'enable';
+            this.renderControls();
         });
     }
 
