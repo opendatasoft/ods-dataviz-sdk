@@ -21,7 +21,9 @@
         title,
         subtitle,
         description,
+        caption,
         links,
+        linksLabel,
         unstyled,
         locale: localeOption,
         pagination,
@@ -53,13 +55,14 @@
     */
 </script>
 
-<Card {title} {subtitle} {links} defaultStyle={!unstyled} fill={fillHeight}>
+<Card {title} {subtitle} {links} {linksLabel} defaultStyle={!unstyled} fill={fillHeight}>
     <div class="table-container" class:fill={fillHeight}>
         <Table
             {columns}
             {loadingRowsNumber}
             {records}
             {description}
+            {caption}
             {emptyStateLabel}
             {extraButtonColumnLabel}
             {rowProps}
@@ -93,6 +96,15 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+    }
+    /* The focused scroll box gets its outline from this container, outside its border: drawn
+       inside the scroll box, the sticky header covers its top edge, and outside, this container clips it. */
+    :global(.ods-dataviz--default .table-container:has(.scrollbox:focus-visible)) {
+        outline: 2px solid var(--links-button-focus-color, #0066cc);
+        outline-offset: 1px;
+    }
+    :global(.ods-dataviz--default .table-container .scrollbox:focus-visible) {
+        outline: none;
     }
     :global(.table-container .pagination) {
         border-top: solid 1px var(--border-color);

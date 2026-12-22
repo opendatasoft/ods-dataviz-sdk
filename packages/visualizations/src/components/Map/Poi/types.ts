@@ -11,6 +11,8 @@ export type PoiMapOptions = WebGlMapOptions & {
     legend?: CategoryLegend;
     /** Links menu */
     links?: Link[];
+    /** Accessible name of the links menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
 };
 
 export type PoiMapProps = {

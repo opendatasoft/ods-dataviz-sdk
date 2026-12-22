@@ -1,0 +1,11 @@
+{
+    // Type-checks and lints the tests along with the sources. Not used by the build, which only
+    // compiles `src` (see tsconfig.json).
+    "extends": "./tsconfig.json",
+    "include": ["src", "test"],
+    "compilerOptions": {
+        "noEmit": true,
+        "declaration": false,
+        "types": ["svelte", "jest"]
+    }
+}

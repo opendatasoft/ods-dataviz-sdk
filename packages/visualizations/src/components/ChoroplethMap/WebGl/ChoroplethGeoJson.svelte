@@ -46,6 +46,7 @@
     let navigationMaps: NavigationMap[] | undefined;
     // Links menu
     let links: Link[] | undefined;
+    let linksLabel: string | undefined;
     let cooperativeGestures: boolean | undefined;
     let locale: Record<string, string> | undefined;
     let preserveDrawingBuffer: boolean;
@@ -72,6 +73,7 @@
         description,
         navigationMaps,
         links,
+        linksLabel,
         cooperativeGestures,
         locale,
         preserveDrawingBuffer = false,
@@ -140,6 +142,7 @@
         {navigationMaps}
         {data}
         {links}
+        {linksLabel}
         {cooperativeGestures}
         {locale}
         {preserveDrawingBuffer}

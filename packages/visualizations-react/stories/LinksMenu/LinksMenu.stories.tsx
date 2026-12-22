@@ -50,6 +50,7 @@ function LinksMenuDemo({ options, ...rest }: React.ComponentProps<typeof Chart>)
         },
         {
             label: actionLabel,
+            separatorBefore: true,
             onClick: () => {
                 setActionClicks(c => c + 1);
                 addLog({ kind: 'action', label: actionLabel });
@@ -201,6 +202,8 @@ function LinksMenuDemo({ options, ...rest }: React.ComponentProps<typeof Chart>)
                                     options={{
                                         ...options,
                                         links,
+                                        linksLabel: 'Options: LinksMenu demo',
+                                        ariaLabel: 'Chart: LinksMenu demo',
                                     }}
                                 />
                             </div>
@@ -240,6 +243,14 @@ function LinksMenuDemo({ options, ...rest }: React.ComponentProps<typeof Chart>)
                                 Optional <code style={inlineCode}>download</code> on <strong>LinkHref</strong>, sets the
                                 anchor <code style={inlineCode}>download</code> attribute (honored by browsers for
                                 same-origin URLs only).
+                            </li>
+                            <li>
+                                Optional <code style={inlineCode}>separatorBefore</code> on both shapes, draws a
+                                separator above the item, skipped by keyboard navigation (here, before the action)
+                            </li>
+                            <li>
+                                Optional <code style={inlineCode}>options.linksLabel</code>, accessible name of the
+                                trigger and of the menu, <code style={inlineCode}>Links</code> by default
                             </li>
                         </ul>
 

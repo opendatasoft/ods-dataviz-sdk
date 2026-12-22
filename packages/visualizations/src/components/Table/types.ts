@@ -29,7 +29,12 @@ export type ColumnSortValues = typeof ColumnSort[keyof typeof ColumnSort];
 export type BaseColumn = {
     key: string;
     title: string;
-    /** Wtether the column is sorted ascendimg, descending or not */
+    /**
+     * Whether the column is sorted ascending, descending or not.
+     * The header also gets `aria-sort`, but on one column only as ARIA asks: the first sorted
+     * column in display order, sticky columns first. With several sorted columns, put the
+     * primary sort key first to have it announced.
+     */
     sorted?: ColumnSortValues;
     sticky?: boolean;
     /**
@@ -37,6 +42,11 @@ export type BaseColumn = {
      * (muted background, separator on the inline end). E.g. the grouping columns of an aggregated table.
      */
     rowHeader?: boolean;
+    /**
+     * Accessible name of the sort button, by sort state, e.g. `'Sort by Name'` for both. It replaces
+     * the column title for assistive technologies, so it should contain it. Without it, the
+     * button is named by the column title, and the sort state comes from `aria-sort`.
+     */
     sortLabels?: {
         asc: string;
         desc: string;
@@ -119,9 +129,17 @@ export type TableOptions = {
     title?: string;
     subtitle?: string;
     description?: string;
+    /**
+     * Rendered as the table's `<caption>`, visually hidden since the card title is already shown.
+     * Also names the scroll container when the table overflows it: the container is then focusable,
+     * and a `region` landmark only when a caption names it.
+     */
+    caption?: string;
     emptyStateLabel?: string;
     extraButtonColumnLabel?: string;
     links?: Link[];
+    /** Accessible name of the links menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
     /** To format date and number with the right locale. Default is from browser language */
     locale?: string;
     /**

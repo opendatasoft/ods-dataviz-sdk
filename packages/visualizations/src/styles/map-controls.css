@@ -20,6 +20,30 @@
 }
 
 /*
+ * Host buttons (`WebGlMapOptions.controls`), each in its own container. The container does not carry
+ * `maplibregl-ctrl`, whose button rules (hover and active background) would reach the host's button:
+ * it takes MapLibre's corner layout here instead, with the margins of the control group above. The
+ * button gets no rule at all, the host styles it. `flex` keeps the line box from adding a gap under it.
+ */
+.ods-visualization__map-host-control {
+    display: flex;
+    clear: both;
+    pointer-events: auto;
+    transform: translate(0);
+    margin: var(--spacing-100) var(--spacing-100) 0;
+}
+
+.maplibregl-ctrl-top-left .ods-visualization__map-host-control,
+.maplibregl-ctrl-bottom-left .ods-visualization__map-host-control {
+    float: left;
+}
+
+.maplibregl-ctrl-top-right .ods-visualization__map-host-control,
+.maplibregl-ctrl-bottom-right .ods-visualization__map-host-control {
+    float: right;
+}
+
+/*
  * Maps framed as a visualization card, so the POI and choropleth maps. They use tighter buttons than
  * MapLibre's 29px default and a flat hover, matching the surrounding UI. A bare WebGl map is embedded
  * by the host in its own chrome and keeps MapLibre's sizing.

@@ -59,6 +59,7 @@
     $: map.updateMapReadyHandler(options?.onMapReady);
     $: map.setFullscreenContainer(options?.fullscreenContainer);
     $: map.setControlPosition(options?.controlPosition);
+    $: map.setControls(options?.controls);
 
     // Lifecycle
     onMount(() => {

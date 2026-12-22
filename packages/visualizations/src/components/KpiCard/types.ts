@@ -11,6 +11,8 @@ export interface KpiCardOptions {
     footer?: string;
     /** Links menu */
     links?: Link[];
+    /** Accessible name of the links menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
     /** Custom formatting function to display data value */
     formatCompact?: (value: number) => string;
     /** Custom formatting function for tooltips content */

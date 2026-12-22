@@ -154,4 +154,47 @@ describe('LinksMenu (reactified Svelte component)', () => {
             expect(items[1].tagName).toBe('BUTTON');
         });
     });
+
+    describe('linksLabel', () => {
+        it('names the trigger and the menu with linksLabel', async () => {
+            render(<LinksMenu links={[hrefLink]} linksLabel="Options: Population" />);
+            await userEvent.click(screen.getByRole('button', { name: 'Options: Population' }));
+            expect(screen.getByRole('menu', { name: 'Options: Population' })).toBeInTheDocument();
+        });
+
+        it('names the menu "Links" by default', async () => {
+            render(<LinksMenu links={[hrefLink]} />);
+            await openMenu();
+            expect(screen.getByRole('menu', { name: 'Links' })).toBeInTheDocument();
+        });
+    });
+
+    describe('separatorBefore', () => {
+        const toggleLink: LinkAction = { onClick: () => {}, label: 'Show as table' };
+
+        it('renders a separator between the item and the previous one', async () => {
+            render(<LinksMenu links={[toggleLink, { ...hrefLink, separatorBefore: true }]} />);
+            await openMenu();
+            const separator = screen.getByRole('separator');
+            const [first, second] = screen.getAllByRole('menuitem');
+            expect(first.compareDocumentPosition(separator)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+            expect(separator.compareDocumentPosition(second)).toBe(
+                Node.DOCUMENT_POSITION_FOLLOWING
+            );
+        });
+
+        it('renders no separator before the first item', async () => {
+            render(<LinksMenu links={[{ ...toggleLink, separatorBefore: true }, hrefLink]} />);
+            await openMenu();
+            expect(screen.queryByRole('separator')).toBeNull();
+        });
+
+        it('is not focusable and is skipped by arrow key navigation', async () => {
+            render(<LinksMenu links={[toggleLink, { ...hrefLink, separatorBefore: true }]} />);
+            await openMenu();
+            expect(screen.getByRole('separator')).not.toHaveAttribute('tabindex');
+            await userEvent.keyboard('{ArrowDown}');
+            expect(screen.getAllByRole('menuitem')[1]).toHaveFocus();
+        });
+    });
 });

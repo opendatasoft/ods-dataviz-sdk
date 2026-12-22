@@ -7,6 +7,7 @@
     type $$Props = LinksMenuProps;
 
     export let links: $$Props['links'];
+    export let linksLabel: $$Props['linksLabel'] = 'Links';
     export let style: $$Props['style'] = null;
 
     let menuElement: HTMLDivElement;
@@ -151,7 +152,7 @@
         bind:this={buttonElement}
         class="links-button"
         type="button"
-        aria-label="Links"
+        aria-label={linksLabel || 'Links'}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
@@ -177,11 +178,14 @@
             id={menuId}
             class="dropdown"
             role="menu"
-            aria-label="Links"
+            aria-label={linksLabel || 'Links'}
             tabindex="-1"
             on:keydown={handleMenuKeydown}
         >
             {#each links as link, index}
+                {#if link.separatorBefore && index > 0}
+                    <div class="dropdown-separator" role="separator" />
+                {/if}
                 {#if isLinkHref(link)}
                     <a
                         bind:this={menuItemElements[index]}
@@ -306,6 +310,12 @@
     .dropdown-item:focus-visible {
         outline: 2px solid var(--links-button-focus-color, #0066cc);
         outline-offset: -2px;
+    }
+
+    .dropdown-separator {
+        height: 0;
+        margin-block: 4px;
+        border-block-start: 1px solid #ddd;
     }
 
     .dropdown-item-icon {

@@ -33,6 +33,9 @@ export const POPUP_WIDTH = 300;
 
 export const CONTROL_POSITION: ControlPosition = 'top-right';
 
+/** Container of a host button in the controls corner, see `HostControl`. */
+export const HOST_CONTROL_CLASSNAME = 'ods-visualization__map-host-control';
+
 // Update styles in ./MapRender.svelte if one of these classnames must change.
 const POPUP_CLASSNAME = 'maplibregl-popup';
 export const POPUP_FEATURE_CONTENT = 'ods-visualization__map-popup-feature-content';

@@ -37,7 +37,7 @@
                 {/if}
                 {#if options.links}
                     <div class="kpi-card__menu">
-                        <LinksMenu links={options.links} />
+                        <LinksMenu links={options.links} linksLabel={options.linksLabel} />
                     </div>
                 {/if}
             </div>

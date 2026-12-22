@@ -3,6 +3,7 @@
     import type { StickyStores, Column } from '../types';
     import { getStickyClasses, getStickyOffset } from '../sticky';
     import { HOVER_COLUMN_KEY } from '../constants';
+    import { ColumnSort } from '../types';
     import SortButton from './SortButton.svelte';
     import tooltipOnOverflow from '../actions';
     import FieldTypeIcon from './FieldTypeIcon.svelte';
@@ -10,6 +11,13 @@
     export let column: Column | null = null;
     export let extraButtonColumnLabel = 'Action';
     export let showFieldTypeIcons = false;
+    // Set on a single sorted header by `Headers`, see `BaseColumn['sorted']`
+    export let ariaSort = false;
+
+    const ARIA_SORT_VALUES = {
+        [ColumnSort.asc]: 'ascending',
+        [ColumnSort.desc]: 'descending',
+    } as const;
 
     const { stickyColumnsWidth, stickyColumnsOffset, isHorizontallyScrolled, lastStickyColumn } =
         getContext<StickyStores>('sticky-stores');
@@ -63,6 +71,7 @@
         })}`}
         class:row-header-column={column.rowHeader}
         scope="col"
+        aria-sort={ariaSort && column.sorted ? ARIA_SORT_VALUES[column.sorted] : undefined}
     >
         {#if column.onClick}
             <SortButton

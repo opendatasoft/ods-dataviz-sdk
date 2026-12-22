@@ -46,6 +46,8 @@ export interface ChoroplethOptions {
     navigationMaps?: NavigationMap[];
     /** Links menu */
     links?: Link[];
+    /** Accessible name of the links menu trigger and of the menu. Default is `'Links'`. */
+    linksLabel?: string;
     cooperativeGestures?: boolean;
     /**
      * A patch applied to MapLibre's default localization table for UI strings (control tooltips,

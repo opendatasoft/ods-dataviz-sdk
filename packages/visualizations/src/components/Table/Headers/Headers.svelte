@@ -13,6 +13,9 @@
     export let rowNumberLabel = 'Row number';
     export let showFieldTypeIcons = false;
 
+    // ARIA wants `aria-sort` on one header at a time: the first sorted column in display order.
+    $: ariaSortedColumnKey = columns.find((column) => column.sorted)?.key;
+
     const {
         stickyColumnsWidth,
         stickyColumnsOffset,
@@ -83,7 +86,7 @@
             />
         {/if}
         {#each columns as column (column.key)}
-            <Th {column} {showFieldTypeIcons} />
+            <Th {column} {showFieldTypeIcons} ariaSort={column.key === ariaSortedColumnKey} />
         {/each}
     </tr>
 </thead>
